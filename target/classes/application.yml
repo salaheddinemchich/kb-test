@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: pubsub-orders
+  cloud:
+    gcp:
+      project-id: ${GCP_PROJECT_ID:altrix-local}
+      pubsub:
+        # When set, the client talks to the local emulator instead of real GCP.
+        emulator-host: ${PUBSUB_EMULATOR_HOST:}
+
+server:
+  port: 8080
