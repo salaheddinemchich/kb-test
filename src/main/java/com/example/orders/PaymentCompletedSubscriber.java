@@ -1,9 +1,9 @@
 package com.example.orders;
 
-import com.google.cloud.spring.pubsub.core.PubSubTemplate;
-import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 
 /**
@@ -16,23 +16,16 @@ public class PaymentCompletedSubscriber {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentCompletedSubscriber.class);
 
-    private final PubSubTemplate pubSubTemplate;
     private final OrderStore orderStore;
 
-    public PaymentCompletedSubscriber(PubSubTemplate pubSubTemplate, OrderStore orderStore) {
-        this.pubSubTemplate = pubSubTemplate;
+    public PaymentCompletedSubscriber(OrderStore orderStore) {
         this.orderStore = orderStore;
     }
 
-    @PostConstruct
-    public void start() {
-        pubSubTemplate.subscribe(PubSubConfig.PAYMENTS_COMPLETED_SUBSCRIPTION, message -> {
-            String payload = message.getPubsubMessage().getData().toStringUtf8();
-            PaymentCompletedEvent event = PaymentCompletedEvent.fromMessage(payload);
-            orderStore.markPaid(event.orderId());
-            log.info("Order {} marked PAID (payment {})", event.orderId(), event.paymentId());
-            message.ack();
-        });
-        log.info("Subscribed to {}", PubSubConfig.PAYMENTS_COMPLETED_SUBSCRIPTION);
+    @KafkaListener(topics = "payments.completed", groupId = "orders-payment-completed")
+    public void handle(@Payload String payload) {
+        PaymentCompletedEvent event = PaymentCompletedEvent.fromMessage(payload);
+        orderStore.markPaid(event.orderId());
+        log.info("Order {} marked PAID (payment {})", event.orderId(), event.paymentId());
     }
 }

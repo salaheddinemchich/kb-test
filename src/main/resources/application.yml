@@ -1,12 +1,14 @@
 spring:
   application:
     name: pubsub-orders
-  cloud:
-    gcp:
-      project-id: ${GCP_PROJECT_ID:altrix-local}
-      pubsub:
-        # When set, the client talks to the local emulator instead of real GCP.
-        emulator-host: ${PUBSUB_EMULATOR_HOST:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: pubsub-orders
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
 server:
   port: 8080

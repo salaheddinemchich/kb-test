@@ -1,27 +1,27 @@
 package com.example.orders;
 
-import com.google.cloud.spring.pubsub.core.PubSubTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 /**
- * Publishes orders to a Pub/Sub topic via {@link PubSubTemplate} — the
- * idiomatic Spring Cloud GCP publish path.
+ * Publishes orders to a Kafka topic via {@link KafkaTemplate} — the
+ * idiomatic Spring Kafka publish path.
  */
 @Service
 public class OrderPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(OrderPublisher.class);
 
-    private final PubSubTemplate pubSubTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
 
-    public OrderPublisher(PubSubTemplate pubSubTemplate) {
-        this.pubSubTemplate = pubSubTemplate;
+    public OrderPublisher(KafkaTemplate<String, String> kafkaTemplate) {
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     public void publish(Order order) {
         log.info("Publishing order {} to topic {}", order.id(), PubSubConfig.ORDERS_TOPIC);
-        pubSubTemplate.publish(PubSubConfig.ORDERS_TOPIC, order.toMessage());
+        kafkaTemplate.send(PubSubConfig.ORDERS_TOPIC, order.id(), order.toMessage());
     }
 }

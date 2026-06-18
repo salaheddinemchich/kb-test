@@ -1,9 +1,8 @@
 package com.example.notifications;
 
-import com.google.cloud.spring.pubsub.core.PubSubTemplate;
-import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 /**
@@ -16,25 +15,13 @@ public class NotificationSubscriber {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationSubscriber.class);
 
-    private final PubSubTemplate pubSubTemplate;
-
-    public NotificationSubscriber(PubSubTemplate pubSubTemplate) {
-        this.pubSubTemplate = pubSubTemplate;
+    @KafkaListener(topics = "${notifications.payments-completed-topic:payments-completed}", groupId = "${spring.kafka.consumer.group-id}")
+    public void handlePaymentCompleted(String payload) {
+        log.info("Notifying customer: payment completed — {}", payload);
     }
 
-    @PostConstruct
-    public void start() {
-        pubSubTemplate.subscribe(PubSubConfig.PAYMENTS_COMPLETED_SUBSCRIPTION, message -> {
-            log.info("Notifying customer: payment completed — {}",
-                    message.getPubsubMessage().getData().toStringUtf8());
-            message.ack();
-        });
-        pubSubTemplate.subscribe(PubSubConfig.PAYMENTS_REFUNDED_SUBSCRIPTION, message -> {
-            log.info("Notifying customer: payment refunded — {}",
-                    message.getPubsubMessage().getData().toStringUtf8());
-            message.ack();
-        });
-        log.info("Subscribed to {} and {}",
-                PubSubConfig.PAYMENTS_COMPLETED_SUBSCRIPTION, PubSubConfig.PAYMENTS_REFUNDED_SUBSCRIPTION);
+    @KafkaListener(topics = "${notifications.payments-refunded-topic:payments-refunded}", groupId = "${spring.kafka.consumer.group-id}")
+    public void handlePaymentRefunded(String payload) {
+        log.info("Notifying customer: payment refunded — {}", payload);
     }
 }
